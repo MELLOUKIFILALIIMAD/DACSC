@@ -55,7 +55,7 @@ public class JDialogServeur extends JDialog {
     }
 
     private void ServerIssam() {
-        ip = "192.168.239.131";
+        ip = "192.168.0.136";
         dispose();
     }
 

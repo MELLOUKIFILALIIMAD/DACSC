@@ -1,5 +1,9 @@
 package serveur;
 
+import model.dao.BookDAO;
+import model.dao.CaddyDAO;
+import model.dao.CaddyItemDAO;
+import model.dao.ClientDAO;
 import model.dao.ConnectDB;
 import model.viewmodel.GUI.JDialogServeur;
 
@@ -72,7 +76,7 @@ public class ServeurAchat {
             return;
         }
 
-        //  Connexion UNIQUE à la base de données 
+        //  Connexion UNIQUE à la base de données
         ConnectDB.init(config);
         try {
             ConnectDB.getConnection();
@@ -82,7 +86,7 @@ public class ServeurAchat {
         }
         System.out.println("(SERVEUR ACHAT) Connecté à la base de données");
 
-        //  Équivalent de HandlerSIGINT : à Ctrl+C on ferme proprement la connexion BD 
+        //  Équivalent de HandlerSIGINT : à Ctrl+C on ferme proprement la connexion BD
         Runtime.getRuntime().addShutdownHook(new Thread() {
             @Override
             public void run() {
@@ -91,10 +95,17 @@ public class ServeurAchat {
             }
         });
 
+        //  Création des DAO (une seule instance de chaque, partagée entre les threads)
+        BookDAO bookDAO = new BookDAO();
+        CaddyDAO caddyDAO = new CaddyDAO();
+        CaddyItemDAO caddyItemDAO = new CaddyItemDAO();
+        ClientDAO clientDAO = new ClientDAO();
+
         //  Création du pool de threads 
         FileAttente file = new FileAttente();
+
         for (int i = 0; i < nbThreads; i++) {
-            ThreadWorker worker = new ThreadWorker("Worker-" + (i + 1), file);
+            ThreadWorker worker = new ThreadWorker("Worker-" + (i + 1), file, bookDAO, caddyDAO, caddyItemDAO, clientDAO);
             worker.setDaemon(true);
             worker.start();
         }
