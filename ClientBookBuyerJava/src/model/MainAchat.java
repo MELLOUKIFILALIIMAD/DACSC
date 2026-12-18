@@ -3,6 +3,7 @@ package model;
 import model.controller.ControllerBase;
 import model.controller.ControllerPanier;
 import model.controller.ControllerResultat;
+import model.dao.*;
 import model.network.ClientTCP;
 import model.viewmodel.GUI.*;
 import javax.swing.*;
@@ -39,7 +40,6 @@ public class MainAchat {
         }
 
         final ClientTCP client = new ClientTCP(ip, port);
-
         SwingUtilities.invokeLater(new Runnable() {
             @Override
             public void run() {
