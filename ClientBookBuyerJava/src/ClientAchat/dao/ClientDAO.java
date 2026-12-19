@@ -8,18 +8,37 @@ public class ClientDAO {
 
     public String gererClient(String[] champs) {
 
-        if (champs.length < 3) {
+        if (champs.length < 4) {
             return "CLIENT#ko#Parametres insuffisants";
         }
 
         String nom = champs[1];
         String prenom = champs[2];
 
-        String sql = "SELECT id FROM clients WHERE name = ? AND first_name = ?";
+        if (nom.trim().isEmpty() || prenom.trim().isEmpty()) {
+            return "CLIENT#ko#Nom ou prenom invalide";
+        }
+
+        if (champs[3].equals("true")) {
+            return creerClient(nom, prenom);
+        }
+
+        if (champs[3].equals("false")) {
+            return rechercherClient(nom, prenom);
+        }
+
+        return "CLIENT#ko#Action invalide";
+    }
+
+    public String rechercherClient(String nom, String prenom) {
+
+        String sql =
+                "SELECT id FROM clients WHERE name = ? AND first_name = ?";
 
         synchronized (ConnectDB.LOCK) {
 
-            try (PreparedStatement ps = ConnectDB.getConnection().prepareStatement(sql)) {
+            try (PreparedStatement ps =
+                         ConnectDB.getConnection().prepareStatement(sql)) {
 
                 ps.setString(1, nom);
                 ps.setString(2, prenom);
@@ -29,37 +48,59 @@ public class ClientDAO {
                     if (rs.next()) {
                         return "CLIENT#ok#" + rs.getInt("id");
                     }
+
+                    return "CLIENT#ko#Client inexistant";
                 }
 
-                String insertSql =
-                        "INSERT INTO clients (name, first_name, address) VALUES (?, ?, ?)";
+            } catch (SQLException e) {
+                e.printStackTrace();
+                return "CLIENT#ko#Erreur SQL";
+            }
+        }
+    }
 
-                try (PreparedStatement psInsert =
-                             ConnectDB.getConnection().prepareStatement(
-                                     insertSql,
-                                     PreparedStatement.RETURN_GENERATED_KEYS)) {
+    public String creerClient(String nom, String prenom) {
 
-                    psInsert.setString(1, nom);
-                    psInsert.setString(2, prenom);
-                    psInsert.setString(3, "");
+        synchronized (ConnectDB.LOCK) {
 
-                    psInsert.executeUpdate();
+            String resultat = rechercherClient(nom, prenom);
 
-                    try (ResultSet rsKeys = psInsert.getGeneratedKeys()) {
+            if (resultat.startsWith("CLIENT#ok#")) {
+                return "CLIENT#ko#Ce client existe deja";
+            }
 
-                        if (rsKeys.next()) {
-                            return "CLIENT#ok#" + rsKeys.getInt(1);
-                        }
+            if (!resultat.equals("CLIENT#ko#Client inexistant")) {
+                return resultat;
+            }
+
+            String sql =
+                    "INSERT INTO clients (name, first_name, address) "
+                            + "VALUES (?, ?, ?)";
+
+            try (PreparedStatement ps =
+                         ConnectDB.getConnection().prepareStatement(
+                                 sql,
+                                 PreparedStatement.RETURN_GENERATED_KEYS)) {
+
+                ps.setString(1, nom);
+                ps.setString(2, prenom);
+                ps.setString(3, "");
+
+                ps.executeUpdate();
+
+                try (ResultSet rs = ps.getGeneratedKeys()) {
+
+                    if (rs.next()) {
+                        return "CLIENT#ok#" + rs.getInt(1);
                     }
                 }
 
             } catch (SQLException e) {
                 e.printStackTrace();
-                return "CLIENT#ko#" + e.getMessage();
+                return "CLIENT#ko#Erreur SQL";
             }
+
+            return "CLIENT#ko#Erreur interne";
         }
-
-        return "CLIENT#ko#Erreur interne";
     }
-
 }
