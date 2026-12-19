@@ -18,6 +18,7 @@ public class MainView extends JFrame implements MainVM {
     private JLabel clientLabel;
     private JMenuItem menuItemLogin;
     private JMenuItem menuItemLogout;
+    private JMenuItem menuItemAjouter;
 
     public MainView(BaseSection baseSection,
                     PanierSection panierSection,
@@ -46,6 +47,8 @@ public class MainView extends JFrame implements MainVM {
         JMenu menu = new JMenu("Session");
         menuItemLogin = new JMenuItem(ControllerActions.Login);
         menu.add(menuItemLogin);
+        menuItemAjouter = new JMenuItem(ControllerActions.AjouterUser);
+        menu.add(menuItemAjouter);
         menu.addSeparator();
         menuItemLogout = new JMenuItem(ControllerActions.Logout);
         menu.add(menuItemLogout);
@@ -71,6 +74,7 @@ public class MainView extends JFrame implements MainVM {
     @Override
     public void setControllerBase(ControllerBase c) {
         menuItemLogin.addActionListener((ActionListener) c);
+        menuItemAjouter.addActionListener((ActionListener) c);
         menuItemLogout.addActionListener((ActionListener) c);
     }
 

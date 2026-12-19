@@ -68,7 +68,9 @@ public class ControllerBase implements ActionListener {
 
             try {
 
-                String[] reponse = clientTCP.requete("CLIENT", nom, prenom);
+                String[] reponse = clientTCP.requete(
+                        "CLIENT", nom, prenom, "false"
+                );
 
                 loggedInClient = new Client();
                 loggedInClient.setId(Integer.parseInt(reponse[0]));
@@ -82,10 +84,12 @@ public class ControllerBase implements ActionListener {
                 resultatSection.setEnabled(true);
 
                 actualiserPanier();
+                actualiserResultats();
 
                 JOptionPane.showMessageDialog(
                         mainView,
-                        "Connecté avec succès ! ID client : " + loggedInClient.getId(),
+                        "Connecté avec succès ! ID client : "
+                                + loggedInClient.getId(),
                         "Succès",
                         JOptionPane.INFORMATION_MESSAGE
                 );
@@ -99,29 +103,31 @@ public class ControllerBase implements ActionListener {
                         JOptionPane.ERROR_MESSAGE
                 );
             }
+        }
+
+        if (action.equals(ControllerActions.AjouterUser)) {
+
+            String[] u = mainView.promptForConnect();
+
+            if (u == null) return;
+            if (u.length < 2) return;
+            if (u[0].trim().isEmpty()) return;
+            if (u[1].trim().isEmpty()) return;
+
+            String nom = u[0].trim();
+            String prenom = u[1].trim();
+
             try {
 
-                String[] resultats = clientTCP.requete(
-                        "SELECT_BOOK",
-                        dernierTitre,
-                        dernierAuteur,
-                        dernierSujet,
-                        dernierMinPrix,
-                        dernierMaxPrix
-                );
+                String[] reponse = clientTCP.requete("CLIENT", nom, prenom, "true");
 
-                resultatSection.displayResults(resultats);
+                JOptionPane.showMessageDialog(mainView, "Compte créé avec succès !\n"  + "Numéro de client : "
+                        + reponse[0],  "Création du compte", JOptionPane.INFORMATION_MESSAGE);
 
             } catch (Exception ex) {
 
-                ex.printStackTrace();
-
-                JOptionPane.showMessageDialog(
-                        mainView,
-                        "Erreur lors de la recherche : " + ex.getMessage(),
-                        "Erreur",
-                        JOptionPane.ERROR_MESSAGE
-                );
+                JOptionPane.showMessageDialog(mainView, "Erreur lors de la création : "
+                                + ex.getMessage(), "Erreur", JOptionPane.ERROR_MESSAGE);
             }
         }
 
