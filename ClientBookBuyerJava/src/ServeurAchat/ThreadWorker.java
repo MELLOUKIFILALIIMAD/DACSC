@@ -55,7 +55,7 @@ public class ThreadWorker extends Thread {
             sortie.flush();
 
             ObjectInputStream entree = new ObjectInputStream(s.getInputStream());
-            entree.setObjectInputFilter(ObjectInputFilter.Config.createFilter("model.protocol.*;java.lang.*;!*"));
+            entree.setObjectInputFilter(ObjectInputFilter.Config.createFilter("ClientAchat.protocol.*;java.lang.*;!*"));
 
             Object recu = entree.readObject();
 
