@@ -1,9 +1,9 @@
 package ServeurAchat;
 
-import ClientAchat.dao.BookDAO;
-import ClientAchat.dao.CaddyDAO;
-import ClientAchat.dao.CaddyItemDAO;
-import ClientAchat.dao.ClientDAO;
+import ClientAchatSecure.dao.BookDAOSecure;
+import ClientAchatSecure.dao.CaddyDAOSecure;
+import ClientAchatSecure.dao.CaddyItemDAOSecure;
+import ClientAchatSecure.dao.ClientDAOSecure;
 
 import java.io.IOException;
 import java.net.ServerSocket;
@@ -14,15 +14,15 @@ import java.security.PublicKey;
 public class ThreadServeurSecure extends Thread {
 
     private final int port;
-    private final BookDAO bookDAO;
-    private final CaddyDAO caddyDAO;
-    private final CaddyItemDAO caddyItemDAO;
-    private final ClientDAO clientDAO;
+    private final BookDAOSecure bookDAO;
+    private final CaddyDAOSecure caddyDAO;
+    private final CaddyItemDAOSecure caddyItemDAO;
+    private final ClientDAOSecure clientDAO;
     private final PublicKey clePubliqueClient;
     private final ServerSocket ssocket;
 
-    public ThreadServeurSecure(int port, BookDAO bookDAO, CaddyDAO caddyDAO, CaddyItemDAO caddyItemDAO,
-                               ClientDAO clientDAO, PublicKey clePubliqueClient) throws IOException {
+    public ThreadServeurSecure(int port, BookDAOSecure bookDAO, CaddyDAOSecure caddyDAO, CaddyItemDAOSecure caddyItemDAO,
+                               ClientDAOSecure clientDAO, PublicKey clePubliqueClient) throws IOException {
         super("TH Serveur Secure (port=" + port + ")");
         this.port = port;
         this.bookDAO = bookDAO;

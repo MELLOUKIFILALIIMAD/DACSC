@@ -5,6 +5,10 @@ import ClientAchat.dao.CaddyDAO;
 import ClientAchat.dao.CaddyItemDAO;
 import ClientAchat.dao.ClientDAO;
 import ClientAchat.dao.ConnectDB;
+import ClientAchatSecure.dao.BookDAOSecure;
+import ClientAchatSecure.dao.CaddyDAOSecure;
+import ClientAchatSecure.dao.CaddyItemDAOSecure;
+import ClientAchatSecure.dao.ClientDAOSecure;
 import ClientAchat.viewmodel.GUI.JDialogServeur;
 import Cryptographie.MyCrypto;
 
@@ -100,7 +104,7 @@ public class ServeurAchat {
             try {
                 int portSecure = Integer.parseInt(portSecureTexte.trim());
                 PublicKey clePubliqueClient = MyCrypto.RecupereClePubliqueClient();
-                new ThreadServeurSecure(portSecure, bookDAO, caddyDAO, caddyItemDAO, clientDAO, clePubliqueClient).start();
+                new ThreadServeurSecure(portSecure, new BookDAOSecure(), new CaddyDAOSecure(), new CaddyItemDAOSecure(), new ClientDAOSecure(), clePubliqueClient).start();
             } catch (NumberFormatException e) {
                 System.err.println("(SERVEUR ACHAT) PORT_PAYMENT_SECURE invalide");
             } catch (IOException | ClassNotFoundException e) {
