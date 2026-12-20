@@ -37,6 +37,8 @@ public class ControllerBaseSecure implements ActionListener {
         this.baseSection = baseSection;
         this.client = client;
 
+        this.panierSection.setSuppressionLivre(this::supprimerLivreDuPanier);
+
         this.baseSection.setControllerBase(this);
     }
 
@@ -135,6 +137,23 @@ public class ControllerBaseSecure implements ActionListener {
         } catch (IOException e) {
 
             JOptionPane.showMessageDialog(mainView, "Erreur lors de la recherche : " + e.getMessage());
+        }
+    }
+
+    public void supprimerLivreDuPanier(String bookId, String quantite) {
+        if (loggedInClient == null) {
+            JOptionPane.showMessageDialog(mainView, "Vous devez être connecté.");
+            return;
+        }
+
+        try {
+            client.requete("DEL_CADDY_ITEM", bookId, quantite);
+
+            actualiserPanier();
+            actualiserResultats();
+
+        } catch (IOException e) {
+            JOptionPane.showMessageDialog(mainView, "Erreur lors de la suppression : " + e.getMessage());
         }
     }
 

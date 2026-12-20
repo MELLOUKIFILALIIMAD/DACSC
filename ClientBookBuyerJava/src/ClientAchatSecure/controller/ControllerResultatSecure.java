@@ -61,12 +61,12 @@ public class ControllerResultatSecure implements ActionListener {
             try {
                 clientTCP.requete(
                         "ADD_CADDY_ITEM",
-                        clientNumber,
                         bookId,
                         String.valueOf(quantity)
                 );
 
                 controllerBase.actualiserPanier();
+                controllerBase.actualiserResultats();
 
                 JOptionPane.showMessageDialog(resultatSection.getMainPanel(),
                         "Livre ajouté au panier avec succès !", "Succès", JOptionPane.INFORMATION_MESSAGE);
@@ -105,6 +105,7 @@ public class ControllerResultatSecure implements ActionListener {
                     clientTCP.requete("CANCEL_CADDY", clientNumber);
 
                     controllerBase.actualiserPanier();
+                    controllerBase.actualiserResultats();
 
                     JOptionPane.showMessageDialog(
                             null,
