@@ -15,7 +15,6 @@ public class MainView extends JFrame implements MainVM {
     private JPanel Titre;
     private JPanel panel4;
     private JPanel panel2;
-    private JLabel clientLabel;
     private JMenuItem menuItemLogin;
     private JMenuItem menuItemLogout;
     private JMenuItem menuItemAjouter;

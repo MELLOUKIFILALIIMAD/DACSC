@@ -5,15 +5,27 @@ import java.awt.event.*;
 
 public class LoginDialog extends JDialog {
     private JPanel contentPane;
-    private JButton buttonOK;
+    private JButton buttonSeConnecter;
     private JButton buttonCancel;
+    private JTextField textNom;
+    private JTextField textPrenom;
+    private JTextField textNumeroClient;
+    private JLabel labelNom;
+    private JLabel labelPrenom;
+    private JLabel labelNumeroClient;
+
+    private String[] resultat;
 
     public LoginDialog() {
         setContentPane(contentPane);
         setModal(true);
-        getRootPane().setDefaultButton(buttonOK);
+        getRootPane().setDefaultButton(buttonSeConnecter);
 
-        buttonOK.addActionListener(new ActionListener() {
+        labelNom.setText("Nom");
+        labelPrenom.setText("Prenom");
+        labelNumeroClient.setText("Numéro Client");
+
+        buttonSeConnecter.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 onOK();
             }
@@ -42,13 +54,30 @@ public class LoginDialog extends JDialog {
     }
 
     private void onOK() {
-        // add your code here
+
+        String nom = textNom.getText().trim();
+        String prenom = textPrenom.getText().trim();
+        String numeroClient = textNumeroClient.getText().trim();
+
+        if (nom.isEmpty() || prenom.isEmpty() || numeroClient.isEmpty()) {
+
+            JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs.", "Erreur", JOptionPane.ERROR_MESSAGE);
+
+            return;
+        }
+
+        resultat = new String[]{nom, prenom, numeroClient};
+
         dispose();
     }
 
     private void onCancel() {
-        // add your code here if necessary
+        resultat = null;
         dispose();
+    }
+
+    public String[] getResultat() {
+        return resultat;
     }
 
     public static void main(String[] args) {

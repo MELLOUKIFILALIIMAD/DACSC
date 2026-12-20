@@ -198,6 +198,11 @@ public class PanierSection implements PanierVM {
         prixTotal.setText("0.00");
     }
 
+    public JButton getValiderButton()
+    {
+        return buttonPayer;
+    }
+
     public void setControllerBase(ControllerBase c) {
         this.controllerBase = c;
     }
