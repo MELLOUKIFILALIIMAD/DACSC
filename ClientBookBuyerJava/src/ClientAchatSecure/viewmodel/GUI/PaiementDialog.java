@@ -5,21 +5,37 @@ import java.awt.event.*;
 
 public class PaiementDialog extends JDialog {
     private JPanel contentPane;
-    private JButton buttonOK;
-    private JButton buttonCancel;
+    private JButton buttonPayer;
+    private JButton buttonAnnuler;
+    private JTextField textNom;
+    private JPasswordField passwordCarte;
+    private JTextField textMontant;
+    private JLabel labelMontant;
+    private JLabel labelNom;
+    private JLabel labelCarte;
+
+    private String[] resultat;
 
     public PaiementDialog() {
         setContentPane(contentPane);
         setModal(true);
-        getRootPane().setDefaultButton(buttonOK);
+        getRootPane().setDefaultButton(buttonPayer);
 
-        buttonOK.addActionListener(new ActionListener() {
+        setTitle("Paiement sécurisé");
+
+        labelMontant.setText("Montant à payer");
+        labelNom.setText("Nom du titulaire");
+        labelCarte.setText("Numéro de carte VISA");
+
+        textMontant.setEditable(false);
+
+        buttonPayer.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 onOK();
             }
         });
 
-        buttonCancel.addActionListener(new ActionListener() {
+        buttonAnnuler.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 onCancel();
             }
@@ -42,13 +58,51 @@ public class PaiementDialog extends JDialog {
     }
 
     private void onOK() {
-        // add your code here
+
+        String nom = textNom.getText().trim();
+
+        String numeroCarte = new String(
+                passwordCarte.getPassword()
+        ).replace(" ", "").trim();
+
+        if (nom.isEmpty() || numeroCarte.isEmpty()) {
+
+            JOptionPane.showMessageDialog(this, "Veuillez remplir tous les champs.", "Erreur", JOptionPane.ERROR_MESSAGE);
+
+            return;
+        }
+
+        if (!numeroCarte.matches("[0-9]{16}")) {
+
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Le numéro de carte doit contenir 16 chiffres.",
+                    "Erreur",
+                    JOptionPane.ERROR_MESSAGE
+            );
+
+            return;
+        }
+
+        resultat = new String[]{numeroCarte, nom};
+
+        passwordCarte.setText("");
+
         dispose();
     }
 
     private void onCancel() {
-        // add your code here if necessary
+        resultat = null;
+        passwordCarte.setText("");
         dispose();
+    }
+
+    public String[] getResultat() {
+        return resultat;
+    }
+
+    public void setMontant(double montant) {
+        textMontant.setText(String.format("%.2f €", montant));
     }
 
     public static void main(String[] args) {
