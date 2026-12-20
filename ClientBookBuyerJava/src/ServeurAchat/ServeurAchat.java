@@ -6,6 +6,7 @@ import ClientAchat.dao.CaddyItemDAO;
 import ClientAchat.dao.ClientDAO;
 import ClientAchat.dao.ConnectDB;
 import ClientAchat.viewmodel.GUI.JDialogServeur;
+import Cryptographie.MyCrypto;
 
 import javax.swing.*;
 import java.io.FileInputStream;
@@ -13,6 +14,7 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.security.PublicKey;
 import java.sql.SQLException;
 import java.util.Properties;
 
@@ -21,7 +23,6 @@ public class ServeurAchat {
     public static void main(String[] args) {
         System.out.println("(SERVEUR ACHAT) Démarrage");
 
-        // 1. Afficher le JDialog
         final String[] ip = {null};
 
         try {
@@ -35,13 +36,11 @@ public class ServeurAchat {
             return;
         }
 
-        // 2. Vérifier si un serveur a été choisi
         if (ip[0] == null) {
             System.out.println("(SERVEUR ACHAT) Aucun serveur sélectionné");
             return;
         }
 
-        // 3. Lire config.properties
         Properties config = new Properties();
 
         try (FileInputStream fichier =
@@ -52,10 +51,8 @@ public class ServeurAchat {
             return;
         }
 
-        // 4. Modifier DB_HOST selon le bouton sélectionné
         config.setProperty("DB_HOST", ip[0]);
 
-        // 5. Sauvegarder la nouvelle configuration
         try (FileOutputStream fichier =
                      new FileOutputStream("config.properties")) {
             config.store(fichier, "Configuration Serveur Achat");
@@ -76,7 +73,6 @@ public class ServeurAchat {
             return;
         }
 
-        //  Connexion UNIQUE à la base de données
         ConnectDB.init(config);
         try {
             ConnectDB.getConnection();
@@ -86,7 +82,6 @@ public class ServeurAchat {
         }
         System.out.println("(SERVEUR ACHAT) Connecté à la base de données");
 
-        //  Équivalent de HandlerSIGINT : à Ctrl+C on ferme proprement la connexion BD
         Runtime.getRuntime().addShutdownHook(new Thread() {
             @Override
             public void run() {
@@ -95,13 +90,24 @@ public class ServeurAchat {
             }
         });
 
-        //  Création des DAO (une seule instance de chaque, partagée entre les threads)
         BookDAO bookDAO = new BookDAO();
         CaddyDAO caddyDAO = new CaddyDAO();
         CaddyItemDAO caddyItemDAO = new CaddyItemDAO();
         ClientDAO clientDAO = new ClientDAO();
 
-        //  Création du pool de threads 
+        String portSecureTexte = config.getProperty("PORT_PAYMENT_SECURE");
+        if (portSecureTexte != null) {
+            try {
+                int portSecure = Integer.parseInt(portSecureTexte.trim());
+                PublicKey clePubliqueClient = MyCrypto.RecupereClePubliqueClient();
+                new ThreadServeurSecure(portSecure, bookDAO, caddyDAO, caddyItemDAO, clientDAO, clePubliqueClient).start();
+            } catch (NumberFormatException e) {
+                System.err.println("(SERVEUR ACHAT) PORT_PAYMENT_SECURE invalide");
+            } catch (IOException | ClassNotFoundException e) {
+                System.err.println("(SERVEUR ACHAT) Serveur sécurisé non démarré : " + e.getMessage());
+            }
+        }
+
         FileAttente file = new FileAttente();
 
         for (int i = 0; i < nbThreads; i++) {
@@ -110,14 +116,13 @@ public class ServeurAchat {
             worker.start();
         }
 
-        //  Attente des clients 
         try (ServerSocket serveur = new ServerSocket(port)) {
             System.out.println("(SERVEUR ACHAT) En attente de requêtes sur le port " + port
                     + " (" + nbThreads + " threads)");
 
             while (true) {
                 Socket socket = serveur.accept();
-                file.ajouter(socket);       // un thread du pool va la prendre en charge
+                file.ajouter(socket);
             }
         } catch (IOException e) {
             System.err.println("(SERVEUR ACHAT) Erreur serveur : " + e.getMessage());
