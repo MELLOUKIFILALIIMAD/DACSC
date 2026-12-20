@@ -8,6 +8,7 @@ import ClientAchat.viewmodel.ResultatVM;
 
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import java.awt.event.ActionListener;
 
 public class ResultatSection implements ResultatVM {
 
@@ -117,7 +118,7 @@ public class ResultatSection implements ResultatVM {
     }
 
     @Override
-    public void setControllerResultat(ControllerResultat c) {
+    public void setControllerResultat(ActionListener c) {
         buttonAjouter.addActionListener(c);
         buttonVider.addActionListener(c);
         buttonAnnuler.addActionListener(c);

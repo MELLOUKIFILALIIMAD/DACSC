@@ -2,8 +2,10 @@ package ClientAchat.viewmodel;
 
 import ClientAchat.controller.ControllerBase;
 
+import java.awt.event.ActionListener;
+
 public interface BaseVM {
-    void setControllerBase(ControllerBase controllerBase);
+    void setControllerBase(ActionListener controllerBase);
 
     void clearAll();
 }

@@ -19,13 +19,17 @@ public class BookDAO {
         double prixMax = Double.MAX_VALUE;
 
         try {
+
             if (!champs[4].trim().isEmpty()) {
                 prixMin = Double.parseDouble(champs[4]);
             }
 
             if (!champs[5].trim().isEmpty()) {
-                if (!champs[5].equals("0")) {
-                    prixMax = Double.parseDouble(champs[5]);
+
+                double maxSaisi = Double.parseDouble(champs[5]);
+
+                if (maxSaisi != 0) {
+                    prixMax = maxSaisi;
                 }
             }
 
