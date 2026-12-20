@@ -4,24 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="17455087-04d2-4dc0-a5ff-bddc0bc7873c" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookBuyerJava/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookBuyerJava/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookBuyerJava/config.properties" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookBuyerJava/config.properties" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookBuyerJava/src/model/MainAchat.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookBuyerJava/src/model/MainAchat.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookBuyerJava/src/model/dao/CaddyDAO.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookBuyerJava/src/model/dao/CaddyDAO.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookBuyerJava/src/model/dao/CaddyItemDAO.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookBuyerJava/src/model/dao/CaddyItemDAO.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookBuyerJava/src/model/dao/ClientDAO.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookBuyerJava/src/model/dao/ClientDAO.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderJava/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderJava/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/entity/Author.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/entity/Author.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/entity/Book.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/entity/Book.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/entity/Subject.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/entity/Subject.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/network/ClientException.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/network/ClientException.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/network/ClientTCP.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/network/ClientTCP.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/viewmodel/GUI/BaseSection.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/viewmodel/GUI/BaseSection.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/viewmodel/GUI/MainView.java" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderJava/src/model/viewmodel/GUI/MainView.java" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ClientBookEncoderQt/version.h" beforeDir="false" afterPath="$PROJECT_DIR$/ClientBookEncoderQt/version.h" afterDir="false" />
-    </list>
+    <list default="true" id="17455087-04d2-4dc0-a5ff-bddc0bc7873c" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -182,6 +165,7 @@
       <workItem from="1793487419375" duration="90000" />
       <workItem from="1793538856417" duration="510000" />
       <workItem from="1793630986970" duration="20000" />
+      <workItem from="1797705452607" duration="4000" />
     </task>
     <servers />
   </component>
