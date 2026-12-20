@@ -1,20 +1,18 @@
 package ClientAchatSecure.network;
 
 import ClientAchat.network.ClientException;
-import ClientAchat.protocol.Reponse;
-import ClientAchat.protocol.Requete;
+import ClientAchatSecure.protocol.ReponseSecure;
+import ClientAchatSecure.protocol.RequeteSecure;
+import Cryptographie.MyCrypto;
 
 import javax.crypto.SecretKey;
 import javax.crypto.Cipher;
 import javax.crypto.spec.SecretKeySpec;
 
+import java.io.*;
 import java.security.PrivateKey;
 import java.security.MessageDigest;
 import java.security.GeneralSecurityException;
-
-import java.io.IOException;
-import java.io.ObjectInputStream;
-import java.io.ObjectOutputStream;
 
 import java.net.InetSocketAddress;
 import java.net.Socket;
@@ -27,6 +25,8 @@ public class ClientTCPSecure {
 
     private final String ipServeur;
     private final int portServeur;
+
+    private PrivateKey clePriveeClient;
 
     private Socket socket;
     private ObjectOutputStream sortie;
@@ -78,41 +78,56 @@ public class ClientTCPSecure {
 
             connecter();
 
-            // 1. Envoyer le nom et le prénom
-            String[] reponse = requeteInterne("LOGIN", nom, prenom);
-
-            // 2. Récupérer le sel
-            byte[] sel = Base64.getDecoder().decode(reponse[0]);
-
-            // 3. Calculer le digest salé
-            MessageDigest md = MessageDigest.getInstance("SHA-256", "BC");
-
-            md.update(numeroClient.getBytes(StandardCharsets.UTF_8));
-            md.update(sel);
-
-            byte[] digest = md.digest();
-
-            // 4. Envoyer le digest
-            String[] reponseDigest = requeteInterne("LOGIN_DIGEST", Base64.getEncoder().encodeToString(digest));
-
-            // 5. Récupérer la clé de session chiffrée
-            byte[] cleCryptee = Base64.getDecoder().decode(reponseDigest[0]);
-
-            // 6. Déchiffrement RSA
-            Cipher cipher = Cipher.getInstance(
-                    "RSA/ECB/PKCS1Padding", "BC"
+            // 1. Envoi du nom et du prénom
+            RequeteSecure requete = new RequeteSecure(
+                    new String[]{"LOGIN", nom, prenom},
+                    null,
+                    null
             );
 
-            cipher.init(Cipher.DECRYPT_MODE, clePriveeClient);
+            ReponseSecure reponse = echanger(requete);
 
-            byte[] cleDecryptee = cipher.doFinal(cleCryptee);
+            verifierReponse("LOGIN", reponse);
 
-            // 7. Reconstruction de la clé AES
+            // Récupération du sel
+            byte[] sel = reponse.getData();
+
+            if (sel == null || sel.length == 0) {
+                throw new IOException("Sel manquant");
+            }
+
+            // Calcul du digest salé
+            byte[] digest = MyCrypto.digestSale(numeroClient, sel);
+
+            // Envoi du digest
+            RequeteSecure requeteDigest = new RequeteSecure(
+                    new String[]{"LOGIN"},
+                    digest,
+                    null
+            );
+
+            ReponseSecure reponseDigest = echanger(requeteDigest);
+
+            verifierReponse("LOGIN", reponseDigest);
+
+            // Récupération de la clé chiffrée
+            byte[] cleCryptee = reponseDigest.getData();
+
+            if (cleCryptee == null) {
+                throw new IOException("Clé de session manquante");
+            }
+
+            // Déchiffrement RSA
+            byte[] cleDecryptee = MyCrypto.DecryptAsymRSA(clePriveeClient, cleCryptee);
+
+            // Reconstruction de la clé AES
             if (cleDecryptee.length != 16) {
                 throw new IOException("Clé AES invalide");
             }
 
-            cleSession = new SecretKeySpec(cleDecryptee, "AES");
+            cleSession = MyCrypto.cleSessionDepuisBytes(cleDecryptee);
+
+            this.clePriveeClient = clePriveeClient;
 
             return true;
 
@@ -147,9 +162,13 @@ public class ClientTCPSecure {
 
             case "ADD_CADDY_ITEM":
             case "DEL_CADDY_ITEM":
+                return requeteCaddyItem(nom, params);
+
             case "CANCEL_CADDY":
+                return requeteCancelCaddy(params);
+
             case "PAY_CADDY":
-                throw new ClientException("Protection cryptographique pas encore implémentée");
+                return requetePayCaddy(params);
 
             default:
                 throw new ClientException("Commande inconnue : " + nom);
@@ -157,31 +176,137 @@ public class ClientTCPSecure {
     }
 
     // Traitement classique d'une requête
-    private String[] requeteInterne(
-            String nom, String... params) throws IOException {
+    private String[] requeteInterne(String nom, String... params) throws IOException {
 
-        String[] champs = echanger(construire(nom, params)).getChamps();
+        ReponseSecure reponse = echanger(construire(nom, params));
 
-        if (champs == null || champs.length < 2 || !nom.equals(champs[0])) {
+        verifierReponse(nom, reponse);
 
-            throw new ClientException("Réponse inattendue du serveur pour " + nom);
+        String[] champs = reponse.getChamps();
+
+        return Arrays.copyOfRange(champs, 2, champs.length);
+    }
+
+    private String[] requeteCaddyItem(String nom, String... params) throws IOException {
+
+        if (params.length != 2) {
+            throw new ClientException("Paramètres insuffisants ou invalides");
         }
 
-        if ("ko".equals(champs[1])) {
+        try {
+            int bookId = Integer.parseInt(params[0]);
+            int quantite = Integer.parseInt(params[1]);
 
-            throw new ClientException(champs.length > 2 ? champs[2] : "Erreur inconnue");
+            if (bookId <= 0 || quantite <= 0) {
+                throw new ClientException("Livre ou quantité invalide");
+            }
+
+            // Conversion des deux entiers en octets
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            DataOutputStream dos = new DataOutputStream(baos);
+
+            dos.writeInt(bookId);
+            dos.writeInt(quantite);
+
+            // Chiffrement AES
+            byte[] dataCryptee = MyCrypto.CryptSymAES(cleSession, baos.toByteArray());
+
+            // Construction et envoi de la requête
+            RequeteSecure requete = new RequeteSecure(new String[]{nom}, dataCryptee, null);
+            ReponseSecure reponse = echanger(requete);
+
+            verifierReponse(nom, reponse);
+
+            return Arrays.copyOfRange(reponse.getChamps(), 2, reponse.getChamps().length);
+
+        } catch (NumberFormatException e) {
+            throw new ClientException("Identifiant ou quantité invalide");
+
+        } catch (GeneralSecurityException e) {
+            throw new IOException("Erreur de chiffrement AES", e);
+        }
+    }
+
+    private String[] requeteCancelCaddy(String... params) throws IOException {
+        if (params.length != 1) {
+            throw new ClientException("Paramètres insuffisants ou invalides");
         }
 
-        if (!"ok".equals(champs[1])) {
+        try {
+            String clientId = params[0];
 
-            throw new ClientException("Statut inconnu dans la réponse à " + nom);
+            byte[] donnees = MyCrypto.donneesASigner("CANCEL_CADDY", clientId, null);
+
+            byte[] signature = MyCrypto.signer(clePriveeClient, donnees);
+
+            RequeteSecure requete = new RequeteSecure(new String[]{"CANCEL_CADDY", clientId}, null, signature);
+
+            ReponseSecure reponse = echanger(requete);
+
+            return traiterReponseHmac("CANCEL_CADDY", reponse);
+
+        } catch (GeneralSecurityException e) {
+            throw new IOException("Erreur lors de la signature", e);
         }
+    }
+
+    private String[] requetePayCaddy(String... params) throws IOException {
+        if (params.length != 3) {
+            throw new ClientException("Paramètres insuffisants ou invalides");
+        }
+
+        try {
+            String clientId = params[0];
+            String numeroVisa = params[1];
+            String titulaire = params[2];
+
+            ByteArrayOutputStream baos = new ByteArrayOutputStream();
+            DataOutputStream dos = new DataOutputStream(baos);
+
+            dos.writeUTF(numeroVisa);
+            dos.writeUTF(titulaire);
+
+            byte[] donneesClaires = baos.toByteArray();
+
+            // Signature des données
+            byte[] donneesASigner = MyCrypto.donneesASigner("PAY_CADDY", clientId, donneesClaires);
+            byte[] signature = MyCrypto.signer(clePriveeClient, donneesASigner);
+
+            // Chiffrement AES des informations bancaires
+            byte[] donneesChiffrees = MyCrypto.CryptSymAES(cleSession, donneesClaires);
+
+            RequeteSecure requete = new RequeteSecure(new String[]{"PAY_CADDY", clientId}, donneesChiffrees, signature);
+
+            ReponseSecure reponse = echanger(requete);
+
+            return traiterReponseHmac("PAY_CADDY", reponse);
+
+        } catch (GeneralSecurityException e) {
+            throw new IOException("Erreur cryptographique lors du paiement", e);
+        }
+    }
+
+    private String[] traiterReponseHmac(String nom, ReponseSecure reponse) throws IOException, GeneralSecurityException {
+        String[] champs = reponse.getChamps();
+
+        if (champs == null || champs.length < 2) {
+            throw new ClientException("Réponse invalide");
+        }
+
+        byte[] donnees = MyCrypto.donneesReponse(champs);
+
+        if (!MyCrypto.verifierHmac(cleSession, donnees, reponse.getHmac())) {
+            throw new ClientException("HMAC invalide");
+        }
+
+        verifierReponse(nom, reponse);
 
         return Arrays.copyOfRange(champs, 2, champs.length);
     }
 
     // Envoi et réception sur la socket existante
-    private Reponse echanger(String[] champs) throws IOException {
+    private ReponseSecure echanger(RequeteSecure requete)
+            throws IOException {
 
         if (socket == null || socket.isClosed()) {
             throw new IOException("Client non connecté au serveur");
@@ -189,33 +314,25 @@ public class ClientTCPSecure {
 
         try {
 
-            sortie.writeObject(new Requete(champs));
+            sortie.writeObject(requete);
             sortie.flush();
 
             Object recu = entree.readObject();
 
-            if (!(recu instanceof Reponse)) {
+            if (!(recu instanceof ReponseSecure)) {
                 throw new IOException("Réponse invalide du serveur");
             }
 
-            return (Reponse) recu;
+            return (ReponseSecure) recu;
 
         } catch (ClassNotFoundException e) {
 
-            IOException erreur = new IOException("Réponse invalide du serveur", e);
-
-            fermerApresErreur(erreur);
-            throw erreur;
-
-        } catch (IOException e) {
-
-            fermerApresErreur(e);
-            throw e;
+            throw new IOException("Réponse invalide du serveur", e);
         }
     }
 
     // Construction du tableau de paramètres
-    private String[] construire(
+    private RequeteSecure construire(
             String nom, String... params) throws IOException {
 
         String[] champs = new String[params.length + 1];
@@ -234,7 +351,7 @@ public class ClientTCPSecure {
             champs[i + 1] = params[i];
         }
 
-        return champs;
+        return new RequeteSecure(champs, null, null);
     }
 
     // Déconnexion
@@ -269,5 +386,33 @@ public class ClientTCPSecure {
         return socket != null
                 && !socket.isClosed()
                 && cleSession != null;
+    }
+
+    private void verifierReponse(String nom, ReponseSecure reponse)
+            throws IOException {
+
+        String[] champs = reponse.getChamps();
+
+        if (champs == null || champs.length < 2
+                || !nom.equals(champs[0])) {
+
+            throw new ClientException(
+                    "Réponse inattendue du serveur pour " + nom
+            );
+        }
+
+        if ("ko".equals(champs[1])) {
+
+            throw new ClientException(
+                    champs.length > 2 ? champs[2] : "Erreur inconnue"
+            );
+        }
+
+        if (!"ok".equals(champs[1])) {
+
+            throw new ClientException(
+                    "Statut inconnu dans la réponse à " + nom
+            );
+        }
     }
 }

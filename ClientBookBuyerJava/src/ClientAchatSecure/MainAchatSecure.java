@@ -92,9 +92,9 @@ public class MainAchatSecure {
 
                 ControllerBaseSecure controllerBase = new ControllerBaseSecure(mainView, panierSection, resultatSection, baseSection, client);
 
-                new ControllerLogin(client, mainView);
+                new ControllerLogin(client, mainView, controllerBase);
 
-                new ControllerPanierSecure(mainView, controllerBase, client);
+                new ControllerPanierSecure(mainView, controllerBase, panierSection ,client);
 
                 new ControllerResultatSecure(resultatSection, controllerBase, client);
 

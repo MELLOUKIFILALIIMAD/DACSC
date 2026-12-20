@@ -10,6 +10,7 @@ import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.function.BiConsumer;
 
 public class PanierSection implements PanierVM {
 
@@ -22,7 +23,7 @@ public class PanierSection implements PanierVM {
     private JLabel euroLabel;
     private DefaultTableModel tableModel;
 
-    private ControllerBase controllerBase;
+    private BiConsumer<String, String> suppressionLivre;
 
     public PanierSection() {
         panierLabel.setText("Panier :");
@@ -115,14 +116,10 @@ public class PanierSection implements PanierVM {
             );
 
             if (choix == JOptionPane.OK_OPTION) {
-
                 int quantite = (Integer) spinner.getValue();
 
-                if (controllerBase != null) {
-                    controllerBase.supprimerLivreDuPanier(
-                            bookId,
-                            String.valueOf(quantite)
-                    );
+                if (suppressionLivre != null) {
+                    suppressionLivre.accept(bookId, String.valueOf(quantite));
                 }
             }
         });
@@ -204,6 +201,10 @@ public class PanierSection implements PanierVM {
     }
 
     public void setControllerBase(ControllerBase c) {
-        this.controllerBase = c;
+        this.suppressionLivre = c::supprimerLivreDuPanier;
+    }
+
+    public void setSuppressionLivre(BiConsumer<String, String> suppressionLivre) {
+        this.suppressionLivre = suppressionLivre;
     }
 }
