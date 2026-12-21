@@ -126,4 +126,5 @@ GitHub.sublime-settings
 
 # End of https://www.toptal.com/developers/gitignore/api/c++,c,java,sublimetext
 ClientBookEncoderQt/build/
+ClientBookEncoderQt/config.properties
 out/

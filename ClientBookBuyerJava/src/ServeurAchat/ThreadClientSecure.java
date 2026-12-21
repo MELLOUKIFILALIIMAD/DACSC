@@ -1,9 +1,9 @@
 package ServeurAchat;
 
-import ClientAchat.dao.BookDAO;
-import ClientAchat.dao.CaddyDAO;
-import ClientAchat.dao.CaddyItemDAO;
-import ClientAchat.dao.ClientDAO;
+import ClientAchatSecure.dao.BookDAOSecure;
+import ClientAchatSecure.dao.CaddyDAOSecure;
+import ClientAchatSecure.dao.CaddyItemDAOSecure;
+import ClientAchatSecure.dao.ClientDAOSecure;
 import ClientAchatSecure.protocol.ReponseSecure;
 import ClientAchatSecure.protocol.RequeteSecure;
 import Cryptographie.MyCrypto;
@@ -29,19 +29,21 @@ public class ThreadClientSecure extends Thread {
     private static final int AUTHENTIFIE = 2;
 
     private final Socket csocket;
-    private final BookDAO bookDAO;
-    private final CaddyDAO caddyDAO;
-    private final CaddyItemDAO caddyItemDAO;
-    private final ClientDAO clientDAO;
+    private final BookDAOSecure bookDAO;
+    private final CaddyDAOSecure caddyDAO;
+    private final CaddyItemDAOSecure caddyItemDAO;
+    private final ClientDAOSecure clientDAO;
     private final PublicKey clePubliqueClient;
 
     private int etat = ATTENTE_LOGIN;
     private int clientId = -1;
+    private String nom;
+    private String prenom;
     private byte[] sel;
     private SecretKey cleSession;
 
-    public ThreadClientSecure(Socket csocket, BookDAO bookDAO, CaddyDAO caddyDAO, CaddyItemDAO caddyItemDAO,
-                              ClientDAO clientDAO, PublicKey clePubliqueClient) {
+    public ThreadClientSecure(Socket csocket, BookDAOSecure bookDAO, CaddyDAOSecure caddyDAO, CaddyItemDAOSecure caddyItemDAO,
+                              ClientDAOSecure clientDAO, PublicKey clePubliqueClient) {
         super("TH Client Secure");
         this.csocket = csocket;
         this.bookDAO = bookDAO;
@@ -141,6 +143,8 @@ public class ThreadClientSecure extends Thread {
                 return ko("LOGIN", "Client inconnu");
             }
 
+            nom = champs[1];
+            prenom = champs[2];
             clientId = Integer.parseInt(retour.split("#", -1)[2]);
             sel = MyCrypto.creerSel();
             etat = SEL_ENVOYE;
@@ -153,6 +157,13 @@ public class ThreadClientSecure extends Thread {
 
         byte[] digestLocal = MyCrypto.digestSale(String.valueOf(clientId), sel);
         if (!MyCrypto.digestsIdentiques(req.getData(), digestLocal)) {
+            etat = ATTENTE_LOGIN;
+            clientId = -1;
+            sel = null;
+            return ko("LOGIN", "Identification refusee");
+        }
+
+        if (!clientDAO.verifierClient(nom, prenom, clientId)) {
             etat = ATTENTE_LOGIN;
             clientId = -1;
             sel = null;
