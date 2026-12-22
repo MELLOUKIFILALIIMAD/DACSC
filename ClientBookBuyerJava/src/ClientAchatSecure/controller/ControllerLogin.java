@@ -30,12 +30,9 @@ public class ControllerLogin implements ActionListener {
     public boolean connecter(String nom, String prenom, String numeroClient) throws IOException {
         try {
 
-            PrivateKey clePriveeClient =
-                    MyCrypto.RecupereClePriveeClient();
+            PrivateKey clePriveeClient = MyCrypto.RecupereClePriveeClient();
 
-            return clientTCP.login(
-                    nom, prenom, numeroClient, clePriveeClient
-            );
+            return clientTCP.login(nom, prenom, numeroClient, clePriveeClient);
 
         } catch (ClassNotFoundException e) {
 
